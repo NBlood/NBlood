@@ -2803,6 +2803,9 @@ int32_t polymost_maskWallHasTranslucency(uwalltype const * const wall)
     if (palookup[pal] == NULL)
         pal = 0;
 
+    if (!hicfindsubst(wall->picnum, pal, hictinting[pal].f & HICTINT_ALWAYSUSEART))
+        return false;
+
     pthtyp* pth = texcache_fetch(wall->picnum, pal, 0, DAMETH_MASK | DAMETH_WALL);
     return pth && (pth->flags & PTH_HASALPHA) && !(pth->flags & PTH_ONEBITALPHA);
 }
@@ -2826,6 +2829,10 @@ int32_t polymost_spriteHasTranslucency(tspritetype const * const tspr)
     uint8_t pal = tspr->pal;
     if (palookup[pal] == NULL)
         pal = 0;
+
+    // Without a hightile, texcache_fetch would upload ART here, possibly before the tile is loaded.
+    if (!hicfindsubst(tspr->picnum, pal, hictinting[pal].f & HICTINT_ALWAYSUSEART))
+        return false;
 
     pthtyp* pth = texcache_fetch(tspr->picnum, pal, 0, DAMETH_MASK | DAMETH_CLAMPED);
     return pth && (pth->flags & PTH_HASALPHA) && !(pth->flags & PTH_ONEBITALPHA);

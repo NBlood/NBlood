@@ -419,7 +419,7 @@ int MV_PlayVorbis(char *ptr, uint32_t length, int loopstart, int loopend, int pi
         vd->lastbitstream = -1;
         MV_PlayVoice(voice);
         return MV_Ok;
-    });
+    }).share();
 
     return voice->handle;
 }

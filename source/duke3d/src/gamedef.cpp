@@ -845,6 +845,7 @@ const tokenmap_t iter_tokens [] =
     { "allwalls",         ITER_ALLWALLS },
     { "activelights",     ITER_ACTIVELIGHTS },
     { "drawnsprites",     ITER_DRAWNSPRITES },
+    { "allplayers",       ITER_ALLPLAYERS },
     { "spritesofsector",  ITER_SPRITESOFSECTOR },
     { "spritesofstatus",  ITER_SPRITESOFSTATUS },
     { "loopofwall",       ITER_LOOPOFWALL },

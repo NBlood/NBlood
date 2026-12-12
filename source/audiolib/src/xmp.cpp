@@ -154,7 +154,7 @@ int MV_PlayXMP(char *ptr, uint32_t length, int loopstart, int loopend, int pitch
         MV_PlayVoice(voice);
         return MV_Ok;
     }
-    );
+    ).share();
 
     return voice->handle;
 }

@@ -364,9 +364,35 @@ VoiceNode *MV_BeginService(int handle)
     }
 
     if (voice->task.valid() && !voice->task.ready())
+    {
+        // The task ends in MV_PlayVoice, which takes the lock. A caller already holding it (MV_AllocVoice, MV_KillAllVoices)
+        // lets it go while waiting, or neither side could go on.
+        int const lockDepth = MV_Locked;
+
+        if (lockDepth)
+        {
+            MV_Locked = 0;
+            SoundDriver_PCM_Unlock();
+        }
+
         voice->task.wait();
 
+        if (lockDepth)
+        {
+            SoundDriver_PCM_Lock();
+            MV_Locked = lockDepth;
+        }
+    }
+
     MV_Lock();
+
+    // The mixer frees a voice whose task failed, which it can have done while we waited.
+    if (MV_Handles[handle - MV_MINVOICEHANDLE] != voice)
+    {
+        MV_Unlock();
+        MV_SetErrorCode(MV_VoiceNotFound);
+        return nullptr;
+    }
 
     return voice;
 }
@@ -510,6 +536,7 @@ VoiceNode *MV_AllocVoice(int priority, uint32_t allocsize /* = 0 */)
     voice->BlockLength = 0;
     voice->handle = handle;
     voice->next = voice->prev = nullptr;
+    voice->task = {};  // A finished task stays until here, so a reused voice doesn't see its old result.
     MV_Unlock();
 
     if (allocsize)

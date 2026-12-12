@@ -2986,7 +2986,7 @@ GAMEEXEC_STATIC void VM_Execute(int vm_execution_depth /*= false*/)
                 {
                     int const returnVar = *insptr++;
                     int const iterType  = *insptr++;
-                    int const nIndex    = iterType <= ITER_DRAWNSPRITES ? 0 : Gv_GetVar(*insptr++);
+                    int const nIndex    = iterType < ITER_SPRITESOFSECTOR ? 0 : Gv_GetVar(*insptr++);
 
                     auto const pEnd  = insptr + *insptr;
                     auto const pNext = ++insptr;
@@ -3098,6 +3098,20 @@ GAMEEXEC_STATIC void VM_Execute(int vm_execution_depth /*= false*/)
                         case ITER_DRAWNSPRITES:
                             for (native_t jj = 0; jj < spritesortcnt; jj++)
                             {
+                                auto const flags = execute(jj);
+                                if (flags.doBreak)
+                                    goto breakfor;
+                                if (flags.doReturn)
+                                    return;
+                            }
+                            break;
+
+                        case ITER_ALLPLAYERS:
+                            for (native_t jj = 0; jj < MAXPLAYERS; jj++)
+                            {
+                                if (g_player[jj].ps == NULL || !g_player[jj].playerquitflag)
+                                    continue;
+
                                 auto const flags = execute(jj);
                                 if (flags.doBreak)
                                     goto breakfor;
