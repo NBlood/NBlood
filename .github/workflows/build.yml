@@ -90,7 +90,7 @@ jobs:
       - name: install-prerequisites-windows-msys2
         if: matrix.shell == 'msys2 {0}'
         uses: >-
-          msys2/setup-msys2@66cd2cce69caa17b53920067426061ca1de3a884
+          msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e
         with:
           msystem: ${{matrix.sys}}
           update: true
