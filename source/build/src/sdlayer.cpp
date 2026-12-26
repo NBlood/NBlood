@@ -1778,7 +1778,13 @@ int setvideomode_sdlcommonpost(int32_t x, int32_t y, int32_t c, int32_t fs, int3
 
     if (fs)
     {
-        if (SDL_SetWindowFullscreen(sdl_window, SDL_WINDOW_FULLSCREEN))
+#ifdef EDUKE32_OSX
+        // an exclusive mode at the desktop resolution has a Retina-sized framebuffer, which the engine would only partly fill
+        uint32_t const fullscreenflag = matchedResolution ? SDL_WINDOW_FULLSCREEN_DESKTOP : SDL_WINDOW_FULLSCREEN;
+#else
+        uint32_t const fullscreenflag = SDL_WINDOW_FULLSCREEN;
+#endif
+        if (SDL_SetWindowFullscreen(sdl_window, fullscreenflag))
         {
             LOG_F(ERROR, "Unable to set window fullscreen: %s.", SDL_GetError());
             return -1;
