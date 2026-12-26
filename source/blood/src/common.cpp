@@ -383,8 +383,8 @@ void G_AddSearchPaths(void)
 
     for (i = 0; i < 2; i++)
     {
-        Bsnprintf(buf, sizeof(buf), "%s/" APPNAME, support[i]);
-        addsearchpath(buf);
+        size_t const charsWritten = Bsnprintf(buf, sizeof(buf), "%s/" APPNAME, support[i]);
+        Blood_Add_FS(buf, sizeof(buf), charsWritten);
     }
 
     for (i = 0; i < 2; i++)
